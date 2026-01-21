@@ -1,0 +1,237 @@
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Zalando+Sans+Expanded:ital,wght@0,200..900;1,200..900&display=swap");
+* {
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  font-family: "Inter", sans-serif;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+}
+
+.selected {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+.right-handler {
+  width: 0.7rem;
+  height: 0.7rem;
+  position: absolute;
+  right: -6%;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: #4f46e5;
+}
+
+.left-handler {
+  width: 0.7rem;
+  height: 0.7rem;
+  position: absolute;
+  left: -6%;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: #4f46e5;
+}
+
+.top-handler {
+  width: 0.7rem;
+  height: 0.7rem;
+  position: absolute;
+  left: 50%;
+  top: -10%;
+  transform: translateX(-50%);
+  background-color: #4f46e5;
+}
+
+.bottom-handler {
+  width: 0.7rem;
+  height: 0.7rem;
+  position: absolute;
+  left: 50%;
+  bottom: -12%;
+  transform: translateX(-50%);
+  background-color: #4f46e5;
+}
+
+.rectangle {
+  background-color: white;
+  position: absolute;
+  top: 40px;
+  left: 40px;
+}
+
+.text-box {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  font-size: 14px;
+  background: #fff;
+}
+
+main {
+  height: 100%;
+  display: flex;
+}
+main .left-panel {
+  width: 20vw;
+  height: 100%;
+  background-color: #2c2c2c;
+  border: 0.1px solid rgba(172, 172, 172, 0.173);
+}
+main .left-panel .logo-box {
+  width: 100%;
+  border-bottom: 0.1px solid rgba(172, 172, 172, 0.173);
+  padding-inline: 1rem;
+  padding-block: 1rem;
+}
+main .left-panel .logo-box i {
+  color: white;
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+main .left-panel .show-layers-box {
+  display: flex;
+}
+main .left-panel .layers-box {
+  width: 100%;
+  height: -moz-fit-content;
+  height: fit-content;
+  border-bottom: 0.1px solid rgba(172, 172, 172, 0.173);
+  padding-inline: 1rem;
+  padding-block: 1rem;
+  display: flex;
+  gap: 0.4rem;
+  flex-direction: column;
+}
+main .left-panel .layers-box h2 {
+  color: white;
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 0.3rem;
+}
+main .left-panel .layers-box .elem {
+  width: 100%;
+  cursor: pointer;
+  padding-inline: 0.5rem;
+  padding-block: 0.4rem;
+  border-radius: 0.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+main .left-panel .layers-box .elem .headline {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+main .left-panel .layers-box .elem .headline span > i {
+  color: white;
+  font-size: 0.9rem;
+  margin-bottom: 0.9rem;
+}
+main .left-panel .layers-box .elem .headline h3 {
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+main .left-panel .layers-box .elem .controlls {
+  opacity: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+main .left-panel .layers-box .elem .controlls .delete-btn {
+  padding-inline: 0.15rem;
+  padding-block: 0.15rem;
+  color: white;
+  font-size: 0.9rem;
+  border-radius: 0.2rem;
+}
+main .left-panel .layers-box .elem .controlls .delete-btn:hover {
+  background-color: #585656;
+}
+main .left-panel .layers-box .elem:hover {
+  background-color: #383838;
+}
+main .left-panel .layers-box .elem:hover > .controlls {
+  opacity: 1;
+}
+main .hide-layers-box {
+  display: none !important;
+}
+main .canvas {
+  width: 60vw;
+  height: 100%;
+  background-color: #1e1e1e;
+  position: relative;
+  overflow-y: auto;
+  overflow-x: auto;
+}
+main .right-panel {
+  width: 20vw;
+  height: 100%;
+  background-color: #2c2c2c;
+  border: 0.1px solid rgba(172, 172, 172, 0.173);
+}
+main .right-panel .elem-box {
+  width: 100%;
+  height: -moz-fit-content;
+  height: fit-content;
+  border-bottom: 0.1px solid rgba(172, 172, 172, 0.173);
+  padding-inline: 1rem;
+  padding-block: 1rem;
+  display: flex;
+  gap: 0.75rem;
+  flex-direction: column;
+}
+main .right-panel .elem-box h2 {
+  color: white;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+main .right-panel .elem-box button:hover {
+  background-color: #0c8ce9;
+}
+main .right-panel .elem-box .rectangle-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #383838;
+  padding-inline: 0.5rem;
+  padding-block: 0.4rem;
+  border-radius: 0.5rem;
+  border: none;
+  outline: none;
+  color: white;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+main .right-panel .elem-box .rectangle-btn i {
+  color: white;
+  font-size: 1.2rem;
+}
+main .right-panel .elem-box .text-box-btn {
+  width: 100%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #383838;
+  padding-inline: 0.5rem;
+  padding-block: 0.4rem;
+  border-radius: 0.5rem;
+  border: none;
+  outline: none;
+  color: white;
+  font-size: 0.8rem;
+}
+main .right-panel .elem-box .text-box-btn i {
+  color: white;
+  font-size: 1.2rem;
+}/*# sourceMappingURL=style.css.map */
