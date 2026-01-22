@@ -1,204 +1,460 @@
+// -------------------- Dragging variables --------------------
 let isDragging = false;
 let startX = 0;
 let startY = 0;
 
-//centeral state
+// -------------------- Resizing variables --------------------
+let isResizing = false;
+let currentResizer = null;
+
+let resizeStartX = 0;
+let resizeStartY = 0;
+let resizeStartWidth = 0;
+let resizeStartHeight = 0;
+let resizeStartLeft = 0;
+let resizeStartTop = 0;
+
+// ---------------------Rotation variables --------------------
+ let isRotating = false;
+ let currentRotationHandler = null;
+ let rotateStartAngle = 0;
+ let elementStartRotation = 0;
+ let elementCenterX = 0;
+ let elementCenterY = 0;
+
+
+
+// -------------------- Central State --------------------
 const state = {
   elements: [],
   selectedElement: null,
 };
 
-const canvas = document.querySelector(".canvas");
 
-//btns
+// containers
+const canvas = document.querySelector(".canvas");
+const Layers_box  = document.querySelector(".layers-container");
+
+
+
+// Buttons
 const rectangle_btn = document.querySelector(".rectangle-btn");
 const Text_box_btn = document.querySelector(".text-box-btn");
-const LayerContainer = document.querySelector(".layers-box")
 
 
 
 LoadState();
 
-Text_box_btn.addEventListener("click", function () {
+// -------------------- Add Text Box --------------------
+Text_box_btn.addEventListener("click", () => {
   const elementData = {
     id: crypto.randomUUID(),
+    name:`text-box ${state.elements.length + 1}`,
     type: "text-box",
     width: 140,
     height: 80,
-    x: Math.random() * (canvas.clientWidth - 140),
+      x: Math.random() * (canvas.clientWidth - 140),
     y: Math.random() * (canvas.clientHeight - 80),
+    rotation:0,
+     zIndex: state.elements.length + 1
   };
   state.elements.push(elementData);
   RenderElement(elementData);
   SaveState();
+  console.log("text btn clicked");
+  
 });
 
-rectangle_btn.addEventListener("click", function () {
+// -------------------- Add Rectangle --------------------
+rectangle_btn.addEventListener("click", () => {
   const elementData = {
     id: crypto.randomUUID(),
+    name:`rectangle ${state.elements.length + 1}`,
     type: "rectangle",
     width: 140,
     height: 80,
-    x: Math.random() * (canvas.clientWidth - 140),
+   x: Math.random() * (canvas.clientWidth - 140),
     y: Math.random() * (canvas.clientHeight - 80),
+    rotation:0,
+    zIndex: state.elements.length + 1
   };
   state.elements.push(elementData);
   RenderElement(elementData);
   SaveState();
 });
 
-function RenderElement({ id, type, width, height, x, y }) {
-
-   
+// -------------------- Render Element --------------------
+function RenderElement({ id, type, width, height, x, y,zIndex }) {
   const elem = document.createElement("div");
 
   elem.dataset.id = id;
-  elem.classList.add(type === "rectangle" ? "rectangle" : "text-box");
+  elem.classList.add(type);
   elem.style.width = width + "px";
   elem.style.height = height + "px";
   elem.style.left = x + "px";
   elem.style.top = y + "px";
+  elem.style.zIndex = zIndex;
+  elem.style.transform = `rotate(${state.elements.find((elem)=> elem.id === id).rotation}deg)`;
 
-  if (type === "text-box") {
-    elem.innerText = "Text";
-  }
+  if (type === "text-box") elem.innerText = "Text";
 
-  canvas.appendChild(elem);
+  canvas.appendChild(elem); 
+   
+  RenderLayers()
 
-  elem.addEventListener("click", function (e) {
+  // Select
+  elem.addEventListener("click", (e) => {
     e.stopPropagation();
-    selectElement(e.target.dataset.id);
-    CreateHandlers(e.target.dataset.id)
+    selectElement(id);
+    CreateHandlers(id);
   });
 
-  elem.addEventListener("mousedown", function (e) {
+  // Drag start
+  elem.addEventListener("mousedown", (e) => {
     if (!elem.classList.contains("selected")) return;
 
     isDragging = true;
     startX = e.clientX;
     startY = e.clientY;
-
-    console.log(startX, startY);
   });
-
-  
 }
 
-function CreateHandlers(id){
-  
-     document.querySelectorAll(".right-handler").forEach((elem)=>{
-          elem.classList.remove("right-handler");
-     })
-     document.querySelectorAll(".left-handler").forEach((elem)=>{
-          elem.classList.remove("left-handler");
-     })
-     document.querySelectorAll(".top-handler").forEach((elem)=>{
-          elem.classList.remove("top-handler");
-     })
-     document.querySelectorAll(".bottom-handler").forEach((elem)=>{
-          elem.classList.remove("bottom-handler");
-     })
+// -------------------- Create Resize Handlers --------------------
+function CreateHandlers(id) {
+  document.querySelectorAll(".handler").forEach(h => h.remove());
+  document.querySelectorAll(".rotation-handler").forEach(h => h.remove());
+  const directions = ["right", "left", "top", "bottom"];
+  const element = document.querySelector(`[data-id="${id}"]`);
 
-   let element = document.querySelector(`[data-id="${id}"]`);
-   console.log(element);
-   let righthandler = document.createElement("div");
-   let lefthandler = document.createElement("div");
-   let tophandler = document.createElement("div");
-   let bottomhandler = document.createElement("div");
+   
 
-     
-     righthandler.classList.add("right-handler");
-      lefthandler.classList.add("left-handler");
-      tophandler.classList.add("top-handler");
-      bottomhandler.classList.add("bottom-handler");
 
-     element.appendChild(righthandler);
-     element.appendChild(lefthandler);
-     element.appendChild(tophandler);
-     element.appendChild(bottomhandler);
+directions.forEach(dir => {
+    const handler = document.createElement("div");
+    handler.className = `handler ${dir}-handler`;
+
+    handler.addEventListener("mousedown", (e) => {
+      e.stopPropagation();
+      currentResizer = dir;
+      isResizing = true;
+
+      resizeStartX = e.clientX;
+      resizeStartY = e.clientY;
+
+      resizeStartWidth = parseInt(element.style.width);
+      resizeStartHeight = parseInt(element.style.height);
+      resizeStartLeft = parseInt(element.style.left);
+      resizeStartTop = parseInt(element.style.top);
+    });
+
+    element.appendChild(handler);
+  });
+const rotate_handler = document.createElement("div");
+     rotate_handler.classList.add("rotation-handler");
+     rotate_handler.innerHTML = `<i class="ri-clockwise-2-line"></i>`
+
+     element.appendChild(rotate_handler);
+
+     rotate_handler.addEventListener("mousedown",startRotation)
+
+}
+//------------- Rotation function ---------
+function startRotation(e){
+     e.stopPropagation();
+          isRotating = true
+          e.target.classList.add("rotation-handler-grabing");
+          let element = e.target.parentElement;
+          const id = element.dataset.id;
+          const rect = element.getBoundingClientRect();
+           centerX = rect.left + rect.width / 2;
+  centerY = rect.top + rect.height / 2;
+
+  rotateStartAngle =
+    Math.atan2(e.clientY - centerY, e.clientX - centerX) * (180 / Math.PI);
+
+  const stateElement = state.elements.find(el => el.id === id);
+  elementStartRotation = stateElement.rotation || 0;
+          console.log(rect);
+          
 }
 
-document.addEventListener("mousemove", function (e) {
-  if (!isDragging || !state.selectedElement) return;
-
+// -------------------- Mouse Move --------------------
+canvas.addEventListener("mousemove", (e) => {
   const elem = document.querySelector(`[data-id="${state.selectedElement}"]`);
+  if (!elem) return;
 
-  console.log("akakkakak", state.selectedElement);
-  const dx = e.clientX - startX;
-  const dy = e.clientY - startY;
+  // Drag
+  if (isDragging) {
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
 
-  const newX = elem.offsetLeft + dx;
-  const newY = elem.offsetTop + dy;
+    elem.style.left = elem.offsetLeft + dx + "px";
+    elem.style.top = elem.offsetTop + dy + "px";
 
-  elem.style.left = newX + "px";
-  elem.style.top = newY + "px";
+    startX = e.clientX;
+    startY = e.clientY;
 
-  startX = e.clientX;
-  startY = e.clientY;
+    updateElementPosition(state.selectedElement, elem.offsetLeft, elem.offsetTop);
+  }
 
-  updateElementPosition(state.selectedElement, newX, newY);
+  //Rotation
+  if (isRotating && state.selectedElement) {
+  const element = document.querySelector(
+    `[data-id="${state.selectedElement}"]`
+  );
+
+  const angle =
+    Math.atan2(e.clientY - centerY, e.clientX - centerX) * (180 / Math.PI);
+
+  const rotation = elementStartRotation + (angle - rotateStartAngle);
+
+  element.style.transform = `rotate(${rotation}deg)`;
+
+  const el = state.elements.find(e => e.id === state.selectedElement);
+  if (el) el.rotation = rotation;
+}
+
+  // Resize
+  if (isResizing) {
+    if (currentResizer === "right") {
+      const w = resizeStartWidth + (e.clientX - resizeStartX);
+      elem.style.width = Math.max(50, w) + "px";
+    }
+
+    if (currentResizer === "left") {
+      const dx = e.clientX - resizeStartX;
+      const w = resizeStartWidth - dx;
+      if (w > 50) {
+        elem.style.width = w + "px";
+        elem.style.left = resizeStartLeft + dx + "px";
+      }
+    }
+
+    if (currentResizer === "bottom") {
+      const h = resizeStartHeight + (e.clientY - resizeStartY);
+      elem.style.height = Math.max(50, h) + "px";
+    }
+
+    if (currentResizer === "top") {
+      const dy = e.clientY - resizeStartY;
+      const h = resizeStartHeight - dy;
+      if (h > 50) {
+        elem.style.height = h + "px";
+        elem.style.top = resizeStartTop + dy + "px";
+      }
+    }
+
+    updateElementSize(
+      state.selectedElement,
+      parseInt(elem.style.width),
+      parseInt(elem.style.height)
+    );
+  }
 });
-document.addEventListener("mouseup", function () {
-  if (!isDragging) return;
 
+// -------------------- Mouse Up --------------------
+canvas.addEventListener("mouseup", () => {
   isDragging = false;
+  isResizing = false;
+   isRotating = false;
+  currentResizer = null;
   SaveState();
 });
-function updateElementPosition(id, x, y) {
-  const element = state.elements.find(el => el.id === id);
-  if (!element) return;
 
-  element.x = x;
-  element.y = y;
+// -------------------- State Helpers --------------------
+function updateElementSize(id, width, height) {
+  const el = state.elements.find(e => e.id === id);
+  if (el) {
+    el.width = width;
+    el.height = height;
+  }
 }
 
+function updateElementPosition(id, x, y) {
+  const el = state.elements.find(e => e.id === id);
+  if (el) {
+    el.x = x;
+    el.y = y;
+  }
+}
 
+// -------------------- Select --------------------
 function selectElement(id) {
-  document.querySelectorAll(".selected").forEach((element) => {
-    element.classList.remove("selected");
-  });
-  state.selectedElement = id;
+  document.querySelectorAll(".selected").forEach(e => e.classList.remove("selected"));
+  document.querySelectorAll(".handler").forEach(h => h.remove());
+document.querySelectorAll(".rotation-handler").forEach(r => r.remove());
 
-  const elem = document.querySelector(`[data-id="${id}"]`);
-  elem.classList.add("selected");
-  console.log(state.selectedElement);
+  state.selectedElement = id;
+  document.querySelector(`[data-id="${id}"]`).classList.add("selected");
   
 }
 
-canvas.addEventListener("click", function () {
+// -------------------- Canvas Deselect --------------------
+canvas.addEventListener("click", () => {
   state.selectedElement = null;
-  document.querySelectorAll(".selected").forEach((elem) => {
-    elem.classList.remove("selected");
-  });
-   document.querySelectorAll(".right-handler").forEach((elem)=>{
-          elem.classList.remove("right-handler");
-     })
-    document.querySelectorAll(".left-handler").forEach((elem)=>{
-          elem.classList.remove("left-handler");
-     })
-     document.querySelectorAll(".top-handler").forEach((elem)=>{
-          elem.classList.remove("top-handler");
-     })
-     document.querySelectorAll(".bottom-handler").forEach((elem)=>{
-          elem.classList.remove("bottom-handler");
-     })
+  document.querySelectorAll(".selected").forEach(e => e.classList.remove("selected"));
+  document.querySelectorAll(".handler").forEach(h => h.remove());
+    document.querySelectorAll(".rotation-handler").forEach(r => r.remove());
 });
 
+
+// --------------------- Render Layers -----------------------
+
+function RenderLayers() {
+  Layers_box.innerHTML = "";
+
+  [...state.elements]
+    .sort((a, b) => b.zIndex - a.zIndex)
+    .forEach((el) => {
+      const Layer = document.createElement("div");
+      Layer.classList.add("layer");
+
+      if (state.selectedElement === el.id) {
+        Layer.classList.add("layer-active");
+      }
+
+      // ---------- headline ----------
+      const headline = document.createElement("div");
+      headline.classList.add("headline");
+
+      const shapeLogo = document.createElement("span");
+      shapeLogo.innerHTML =
+        el.type === "rectangle"
+          ? `<i class="ri-rectangle-line"></i>`
+          : `<i class="ri-t-box-line"></i>`;
+
+      const h3 = document.createElement("h3");
+      h3.innerText = el.name || el.type;
+
+      headline.appendChild(shapeLogo);
+      headline.appendChild(h3);
+
+      // ---------- controller ----------
+      const Controller_box = document.createElement("div");
+      Controller_box.classList.add("controller-box");
+
+      const uppward_btn = document.createElement("div");
+      uppward_btn.classList.add("uppward-btn");
+      uppward_btn.innerHTML = `<i class="ri-arrow-up-s-line"></i>`;
+
+      const downward_btn = document.createElement("div");
+      downward_btn.classList.add("downward-btn");
+      downward_btn.innerHTML = `<i class="ri-arrow-down-s-line"></i>`;
+
+      const delete_btn = document.createElement("div");
+      delete_btn.classList.add("delete-btn");
+      delete_btn.innerHTML = `<i class="ri-delete-bin-6-line"></i>`
+
+      Controller_box.appendChild(uppward_btn);
+      Controller_box.appendChild(downward_btn);
+      Controller_box.appendChild(delete_btn);
+
+      // ---------- events ----------
+      Layer.addEventListener("click", () => {
+        selectElement(el.id);
+        RenderLayers();
+      });
+
+      uppward_btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        moveLayerUp(el.id);
+      });
+
+      downward_btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        moveLayerDown(el.id);
+      });
+
+      delete_btn.addEventListener("click",function(e){
+        e.stopPropagation();
+       deleteElement(el.id);
+      })
+
+      
+
+      // ---------- append ----------
+      Layer.appendChild(headline);
+      Layer.appendChild(Controller_box);
+      Layers_box.appendChild(Layer);
+    });
+}
+
+RenderLayers()
+
+function deleteElement(id) {
+  // 1. remove from state
+  state.elements = state.elements.filter(el => el.id !== id);
+
+  // 2. remove from canvas DOM
+  const domEl = document.querySelector(`[data-id="${id}"]`);
+  if (domEl) domEl.remove();
+
+  // 3. reset selection
+  if (state.selectedElement === id) {
+    state.selectedElement = null;
+  }
+
+  // 4. re-render layers only
+  RenderLayers();
+
+  // 5. save clean state
+  SaveState();
+}
+
+function moveLayerUp(id) {
+  const sorted = [...state.elements].sort((a, b) => a.zIndex - b.zIndex);
+  const index = sorted.findIndex(el => el.id === id);
+
+  if (index === sorted.length - 1) return;
+
+  const current = sorted[index];
+  const above = sorted[index + 1];
+
+  [current.zIndex, above.zIndex] = [above.zIndex, current.zIndex];
+
+  applyZIndex();
+}
+
+function moveLayerDown(id) {
+  const sorted = [...state.elements].sort((a, b) => a.zIndex - b.zIndex);
+  const index = sorted.findIndex(el => el.id === id);
+
+  if (index === 0) return;
+
+  const current = sorted[index];
+  const below = sorted[index - 1];
+
+  [current.zIndex, below.zIndex] = [below.zIndex, current.zIndex];
+
+  applyZIndex();
+}
+
+function applyZIndex() {
+  state.elements.forEach(el => {
+    const domEl = document.querySelector(`[data-id="${el.id}"]`);
+    if (domEl) domEl.style.zIndex = el.zIndex;
+  });
+
+  RenderLayers();
+  SaveState();
+}
+
+
+
+// -------------------- Local Storage --------------------
 function SaveState() {
   localStorage.setItem("FigmaElements", JSON.stringify(state.elements));
 }
+
 function LoadState() {
-    
-  const savedElements = localStorage.getItem("FigmaElements");
-  if (!savedElements) return;
+  const saved = localStorage.getItem("FigmaElements");
+  if (!saved) return;
 
-  const elements = JSON.parse(savedElements);
+  state.elements = JSON.parse(saved);
 
-  state.elements = elements;
-  console.log(elements);
-  elements.forEach((elem) => {
-    RenderElement(elem);
-  });
+ 
+  canvas.innerHTML = "";
+
+  state.elements.forEach(RenderElement);
 }
-console.log(state.elements);
 
