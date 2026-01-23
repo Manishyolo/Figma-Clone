@@ -1,6 +1,5 @@
-
 // -------------------- Global Variables --------------------
- let Deleted_element = null;
+let Deleted_element = null;
 
 // -------------------- Dragging variables --------------------
 let isDragging = false;
@@ -19,14 +18,12 @@ let resizeStartLeft = 0;
 let resizeStartTop = 0;
 
 // ---------------------Rotation variables --------------------
- let isRotating = false;
- let currentRotationHandler = null;
- let rotateStartAngle = 0;
- let elementStartRotation = 0;
- let elementCenterX = 0;
- let elementCenterY = 0;
-
-
+let isRotating = false;
+let currentRotationHandler = null;
+let rotateStartAngle = 0;
+let elementStartRotation = 0;
+let elementCenterX = 0;
+let elementCenterY = 0;
 
 // -------------------- Central State --------------------
 const state = {
@@ -34,10 +31,9 @@ const state = {
   selectedElement: null,
 };
 
-
 // containers
 const canvas = document.querySelector(".canvas");
-const Layers_box  = document.querySelector(".layers-container");
+const Layers_box = document.querySelector(".layers-container");
 const Properties_panel = document.querySelector(".properties-panel");
 const text_input_box = document.querySelector(".text-input-box");
 const color_code = document.querySelector(".color-code");
@@ -58,45 +54,43 @@ const position_y_input = document.querySelector(".position-y-input");
 const canvas_color_input = document.querySelector(".canvas-color-input");
 const canvas_color_code = document.querySelector(".canvas-color-code");
 
-
 LoadState();
 
 // -------------------- Add Text Box --------------------
 Text_box_btn.addEventListener("click", () => {
   const elementData = {
     id: crypto.randomUUID(),
-    name:`text-box ${state.elements.length + 1}`,
+    name: `text-box ${state.elements.length + 1}`,
     type: "text-box",
     width: 140,
     height: 80,
-   
-    backgroundColor:"#ffffff",
-      x: Math.random() * (canvas.clientWidth - 140),
+
+    backgroundColor: "#ffffff",
+    x: Math.random() * (canvas.clientWidth - 140),
     y: Math.random() * (canvas.clientHeight - 80),
-    rotation:0,
-     zIndex: state.elements.length + 1,
-      textContent: "Text"
+    rotation: 0,
+    zIndex: state.elements.length + 1,
+    textContent: "Text",
   };
   state.elements.push(elementData);
   RenderElement(elementData);
   SaveState();
   console.log("text btn clicked");
-  
 });
 
 // -------------------- Add Rectangle --------------------
 rectangle_btn.addEventListener("click", () => {
   const elementData = {
     id: crypto.randomUUID(),
-    name:`rectangle ${state.elements.length + 1}`,
+    name: `rectangle ${state.elements.length + 1}`,
     type: "rectangle",
     width: 140,
     height: 80,
-     backgroundColor:"#ffffff",
-   x: Math.random() * (canvas.clientWidth - 140),
+    backgroundColor: "#ffffff",
+    x: Math.random() * (canvas.clientWidth - 140),
     y: Math.random() * (canvas.clientHeight - 80),
-    rotation:0,
-    zIndex: state.elements.length + 1
+    rotation: 0,
+    zIndex: state.elements.length + 1,
   };
   state.elements.push(elementData);
   RenderElement(elementData);
@@ -104,7 +98,16 @@ rectangle_btn.addEventListener("click", () => {
 });
 
 // -------------------- Render Element --------------------
-function RenderElement({ id, type, width, height,backgroundColor, x, y,zIndex }) {
+function RenderElement({
+  id,
+  type,
+  width,
+  height,
+  backgroundColor,
+  x,
+  y,
+  zIndex,
+}) {
   const elem = document.createElement("div");
 
   elem.dataset.id = id;
@@ -115,23 +118,23 @@ function RenderElement({ id, type, width, height,backgroundColor, x, y,zIndex })
   elem.style.left = x + "px";
   elem.style.top = y + "px";
   elem.style.zIndex = zIndex;
-  elem.style.transform = `rotate(${state.elements.find((elem)=> elem.id === id).rotation}deg)`;
+  elem.style.transform = `rotate(${state.elements.find((elem) => elem.id === id).rotation}deg)`;
 
-  if (type === "text-box"){
-    const stateEl = state.elements.find(e => e.id === id);
-  elem.innerText = stateEl.textContent || "Text";
-  };
+  if (type === "text-box") {
+    const stateEl = state.elements.find((e) => e.id === id);
+    elem.innerText = stateEl.textContent || "Text";
+  }
 
-  canvas.appendChild(elem); 
-   
-  RenderLayers()
+  canvas.appendChild(elem);
+
+  RenderLayers();
 
   // Select
   elem.addEventListener("click", (e) => {
     e.stopPropagation();
     selectElement(id);
     CreateHandlers(id);
-    Element_properties_panel(id)
+    Element_properties_panel(id);
   });
 
   // Drag start
@@ -146,63 +149,55 @@ function RenderElement({ id, type, width, height,backgroundColor, x, y,zIndex })
 
 // --------------- Element properties panel -------------
 
-function Element_properties_panel(id){
+function Element_properties_panel(id) {
+  if (!id) return;
 
-   if (!id) return;
+  if (Deleted_element === id) {
+    console.log("deleted");
 
-   if(Deleted_element === id) {
-        console.log("deleted");
-        
-        Properties_panel.style.display = "none";
-        return;
-   }
-      Properties_panel.style.display = "flex";
-      const Element = state.elements.find((elem)=> elem.id === id);
-      text_input_box.style.display = Element.type === "text-box" ? "block" : "none"
-      
-      width_input.value = Element.width;
-      height_input.value = Element.height;
-      position_x_input.value = Element.x;
-      position_y_input.value = Element.y;
-    const normalizedColor = normalizeColor(Element.backgroundColor);
+    Properties_panel.style.display = "none";
+    return;
+  }
+  Properties_panel.style.display = "flex";
+  const Element = state.elements.find((elem) => elem.id === id);
+  text_input_box.style.display = Element.type === "text-box" ? "block" : "none";
+
+  width_input.value = Element.width;
+  height_input.value = Element.height;
+  position_x_input.value = Element.x;
+  position_y_input.value = Element.y;
+  const normalizedColor = normalizeColor(Element.backgroundColor);
   color_input.value = normalizedColor;
   color_code.innerText = normalizedColor;
-text_input.value = Element.textContent || "";
-      console.log(Element);
-      
+  text_input.value = Element.textContent || "";
+  console.log(Element);
 }
 // --------------------- input event --------------------------
 
-position_x_input.addEventListener("input", () =>{
-      if (!state.selectedElement) return;
-      const el = state.elements.find(e => e.id === state.selectedElement);
-      const domEl = document.querySelector(
-    `[data-id="${state.selectedElement}"]`
-  );
-      const value = parseInt(position_x_input.value) || 0;
-      el.x = value;
-      domEl.style.left = value + "px";
-      SaveState();
-}) 
-position_y_input.addEventListener("input", () =>{
-      if (!state.selectedElement) return;
-      const el = state.elements.find(e => e.id === state.selectedElement);
-      const domEl = document.querySelector(
-    `[data-id="${state.selectedElement}"]`
-  );
-      const value = parseInt(position_y_input.value) || 0;
-      el.y = value;
-      domEl.style.top = value + "px";
-      SaveState();
-})
+position_x_input.addEventListener("input", () => {
+  if (!state.selectedElement) return;
+  const el = state.elements.find((e) => e.id === state.selectedElement);
+  const domEl = document.querySelector(`[data-id="${state.selectedElement}"]`);
+  const value = parseInt(position_x_input.value) || 0;
+  el.x = value;
+  domEl.style.left = value + "px";
+  SaveState();
+});
+position_y_input.addEventListener("input", () => {
+  if (!state.selectedElement) return;
+  const el = state.elements.find((e) => e.id === state.selectedElement);
+  const domEl = document.querySelector(`[data-id="${state.selectedElement}"]`);
+  const value = parseInt(position_y_input.value) || 0;
+  el.y = value;
+  domEl.style.top = value + "px";
+  SaveState();
+});
 
 width_input.addEventListener("input", () => {
   if (!state.selectedElement) return;
 
-  const el = state.elements.find(e => e.id === state.selectedElement);
-  const domEl = document.querySelector(
-    `[data-id="${state.selectedElement}"]`
-  );
+  const el = state.elements.find((e) => e.id === state.selectedElement);
+  const domEl = document.querySelector(`[data-id="${state.selectedElement}"]`);
 
   const value = Math.max(50, parseInt(width_input.value) || 0);
 
@@ -215,10 +210,8 @@ width_input.addEventListener("input", () => {
 height_input.addEventListener("input", () => {
   if (!state.selectedElement) return;
 
-  const el = state.elements.find(e => e.id === state.selectedElement);
-  const domEl = document.querySelector(
-    `[data-id="${state.selectedElement}"]`
-  );
+  const el = state.elements.find((e) => e.id === state.selectedElement);
+  const domEl = document.querySelector(`[data-id="${state.selectedElement}"]`);
 
   const value = Math.max(50, parseInt(height_input.value) || 0);
 
@@ -230,39 +223,28 @@ height_input.addEventListener("input", () => {
 color_input.addEventListener("input", () => {
   if (!state.selectedElement) return;
 
-  const el = state.elements.find(
-    e => e.id === state.selectedElement
-  );
+  const el = state.elements.find((e) => e.id === state.selectedElement);
 
-  const domEl = document.querySelector(
-    `[data-id="${state.selectedElement}"]`
-  );
+  const domEl = document.querySelector(`[data-id="${state.selectedElement}"]`);
 
-    const color = color_input.value;
+  const color = color_input.value;
 
   el.backgroundColor = color_input.value;
   domEl.style.backgroundColor = color_input.value;
-  
-   color_code.innerText = color;
+
+  color_code.innerText = color;
   SaveState();
 });
-text_input.addEventListener("input",()=>{
+text_input.addEventListener("input", () => {
+  if (!state.selectedElement) return;
+  const el = state.elements.find((e) => e.id === state.selectedElement);
 
-    if (!state.selectedElement) return;
-      const el = state.elements.find(
-    e => e.id === state.selectedElement
-  );
-
-  const domEl = document.querySelector(
-    `[data-id="${state.selectedElement}"]`
-  );
+  const domEl = document.querySelector(`[data-id="${state.selectedElement}"]`);
   el.textContent = text_input.value || "Text box";
   domEl.innerText = text_input.value || "Text box";
-  SaveState(); 
+  SaveState();
   RenderLayers();
- 
-})
-
+});
 
 // ---------------------- color format --------------------------
 function normalizeColor(color) {
@@ -274,10 +256,7 @@ function normalizeColor(color) {
   // short hex → full hex (#fff → #ffffff)
   if (color.startsWith("#") && color.length === 4) {
     return (
-      "#" +
-      color[1] + color[1] +
-      color[2] + color[2] +
-      color[3] + color[3]
+      "#" + color[1] + color[1] + color[2] + color[2] + color[3] + color[3]
     );
   }
 
@@ -285,28 +264,21 @@ function normalizeColor(color) {
   if (color.startsWith("rgb")) {
     const rgb = color.match(/\d+/g);
     return (
-      "#" +
-      rgb.map(v =>
-        parseInt(v).toString(16).padStart(2, "0")
-      ).join("")
+      "#" + rgb.map((v) => parseInt(v).toString(16).padStart(2, "0")).join("")
     );
   }
 
   return "#ffffff";
 }
 
-
 // -------------------- Create Resize Handlers --------------------
 function CreateHandlers(id) {
-  document.querySelectorAll(".handler").forEach(h => h.remove());
-  document.querySelectorAll(".rotation-handler").forEach(h => h.remove());
+  document.querySelectorAll(".handler").forEach((h) => h.remove());
+  document.querySelectorAll(".rotation-handler").forEach((h) => h.remove());
   const directions = ["right", "left", "top", "bottom"];
   const element = document.querySelector(`[data-id="${id}"]`);
 
-   
-
-
-directions.forEach(dir => {
+  directions.forEach((dir) => {
     const handler = document.createElement("div");
     handler.className = `handler ${dir}-handler`;
 
@@ -326,33 +298,31 @@ directions.forEach(dir => {
 
     element.appendChild(handler);
   });
-const rotate_handler = document.createElement("div");
-     rotate_handler.classList.add("rotation-handler");
-     rotate_handler.innerHTML = `<i class="ri-clockwise-2-line"></i>`
+  const rotate_handler = document.createElement("div");
+  rotate_handler.classList.add("rotation-handler");
+  rotate_handler.innerHTML = `<i class="ri-clockwise-2-line"></i>`;
 
-     element.appendChild(rotate_handler);
+  element.appendChild(rotate_handler);
 
-     rotate_handler.addEventListener("mousedown",startRotation)
-
+  rotate_handler.addEventListener("mousedown", startRotation);
 }
 //------------- Rotation function ---------
-function startRotation(e){
-     e.stopPropagation();
-          isRotating = true
-          e.target.classList.add("rotation-handler-grabing");
-          let element = e.target.parentElement;
-          const id = element.dataset.id;
-          const rect = element.getBoundingClientRect();
-           centerX = rect.left + rect.width / 2;
+function startRotation(e) {
+  e.stopPropagation();
+  isRotating = true;
+  e.target.classList.add("rotation-handler-grabing");
+  let element = e.target.parentElement;
+  const id = element.dataset.id;
+  const rect = element.getBoundingClientRect();
+  centerX = rect.left + rect.width / 2;
   centerY = rect.top + rect.height / 2;
 
   rotateStartAngle =
     Math.atan2(e.clientY - centerY, e.clientX - centerX) * (180 / Math.PI);
 
-  const stateElement = state.elements.find(el => el.id === id);
+  const stateElement = state.elements.find((el) => el.id === id);
   elementStartRotation = stateElement.rotation || 0;
-          console.log(rect);
-          
+  console.log(rect);
 }
 
 // -------------------- Mouse Move --------------------
@@ -371,35 +341,37 @@ canvas.addEventListener("mousemove", (e) => {
     startX = e.clientX;
     startY = e.clientY;
 
-    updateElementPosition(state.selectedElement, elem.offsetLeft, elem.offsetTop);
-        position_x_input.value = parseInt(elem.style.left);
-     position_y_input.value = parseInt(elem.style.top);
+    updateElementPosition(
+      state.selectedElement,
+      elem.offsetLeft,
+      elem.offsetTop,
+    );
+    position_x_input.value = parseInt(elem.style.left);
+    position_y_input.value = parseInt(elem.style.top);
   }
 
   //Rotation
   if (isRotating && state.selectedElement) {
-    
-  const element = document.querySelector(
-    `[data-id="${state.selectedElement}"]`
-  );
+    const element = document.querySelector(
+      `[data-id="${state.selectedElement}"]`,
+    );
 
-  const angle =
-    Math.atan2(e.clientY - centerY, e.clientX - centerX) * (180 / Math.PI);
+    const angle =
+      Math.atan2(e.clientY - centerY, e.clientX - centerX) * (180 / Math.PI);
 
-  const rotation = elementStartRotation + (angle - rotateStartAngle);
+    const rotation = elementStartRotation + (angle - rotateStartAngle);
 
-  element.style.transform = `rotate(${rotation}deg)`;
+    element.style.transform = `rotate(${rotation}deg)`;
 
-  const el = state.elements.find(e => e.id === state.selectedElement);
-  if (el) el.rotation = rotation;
-}
+    const el = state.elements.find((e) => e.id === state.selectedElement);
+    if (el) el.rotation = rotation;
+  }
 
   // Resize
   if (isResizing) {
     if (currentResizer === "right") {
       const w = resizeStartWidth + (e.clientX - resizeStartX);
       elem.style.width = Math.max(50, w) + "px";
-    
     }
 
     if (currentResizer === "left") {
@@ -409,13 +381,11 @@ canvas.addEventListener("mousemove", (e) => {
         elem.style.width = w + "px";
         elem.style.left = resizeStartLeft + dx + "px";
       }
-      
     }
 
     if (currentResizer === "bottom") {
       const h = resizeStartHeight + (e.clientY - resizeStartY);
       elem.style.height = Math.max(50, h) + "px";
-       
     }
 
     if (currentResizer === "top") {
@@ -425,18 +395,17 @@ canvas.addEventListener("mousemove", (e) => {
         elem.style.height = h + "px";
         elem.style.top = resizeStartTop + dy + "px";
       }
-         
     }
 
     updateElementSize(
       state.selectedElement,
       parseInt(elem.style.width),
-      parseInt(elem.style.height)
+      parseInt(elem.style.height),
     );
     width_input.value = parseInt(elem.style.width);
-height_input.value = parseInt(elem.style.height);
-     position_x_input.value = parseInt(elem.style.left);
-     position_y_input.value = parseInt(elem.style.top);
+    height_input.value = parseInt(elem.style.height);
+    position_x_input.value = parseInt(elem.style.left);
+    position_y_input.value = parseInt(elem.style.top);
   }
 });
 
@@ -444,14 +413,14 @@ height_input.value = parseInt(elem.style.height);
 canvas.addEventListener("mouseup", () => {
   isDragging = false;
   isResizing = false;
-   isRotating = false;
+  isRotating = false;
   currentResizer = null;
   SaveState();
 });
 
 // -------------------- State Helpers --------------------
 function updateElementSize(id, width, height) {
-  const el = state.elements.find(e => e.id === id);
+  const el = state.elements.find((e) => e.id === id);
   if (el) {
     el.width = width;
     el.height = height;
@@ -459,7 +428,7 @@ function updateElementSize(id, width, height) {
 }
 
 function updateElementPosition(id, x, y) {
-  const el = state.elements.find(e => e.id === id);
+  const el = state.elements.find((e) => e.id === id);
   if (el) {
     el.x = x;
     el.y = y;
@@ -468,24 +437,26 @@ function updateElementPosition(id, x, y) {
 
 // -------------------- Select --------------------
 function selectElement(id) {
-  document.querySelectorAll(".selected").forEach(e => e.classList.remove("selected"));
-  document.querySelectorAll(".handler").forEach(h => h.remove());
-document.querySelectorAll(".rotation-handler").forEach(r => r.remove());
+  document
+    .querySelectorAll(".selected")
+    .forEach((e) => e.classList.remove("selected"));
+  document.querySelectorAll(".handler").forEach((h) => h.remove());
+  document.querySelectorAll(".rotation-handler").forEach((r) => r.remove());
 
   state.selectedElement = id;
   document.querySelector(`[data-id="${id}"]`).classList.add("selected");
-  
 }
 
 // -------------------- Canvas Deselect --------------------
 canvas.addEventListener("click", () => {
   state.selectedElement = null;
-   Properties_panel.style.display = "none";
-  document.querySelectorAll(".selected").forEach(e => e.classList.remove("selected"));
-  document.querySelectorAll(".handler").forEach(h => h.remove());
-    document.querySelectorAll(".rotation-handler").forEach(r => r.remove());
+  Properties_panel.style.display = "none";
+  document
+    .querySelectorAll(".selected")
+    .forEach((e) => e.classList.remove("selected"));
+  document.querySelectorAll(".handler").forEach((h) => h.remove());
+  document.querySelectorAll(".rotation-handler").forEach((r) => r.remove());
 });
-
 
 // --------------------- Render Layers -----------------------
 
@@ -532,7 +503,7 @@ function RenderLayers() {
 
       const delete_btn = document.createElement("div");
       delete_btn.classList.add("delete-btn");
-      delete_btn.innerHTML = `<i class="ri-delete-bin-6-line"></i>`
+      delete_btn.innerHTML = `<i class="ri-delete-bin-6-line"></i>`;
 
       Controller_box.appendChild(uppward_btn);
       Controller_box.appendChild(downward_btn);
@@ -543,7 +514,7 @@ function RenderLayers() {
         selectElement(el.id);
         Element_properties_panel(el.id);
         CreateHandlers(el.id);
-      Layer.classList.add("layer-active");
+        Layer.classList.add("layer-active");
         RenderLayers();
       });
 
@@ -557,12 +528,10 @@ function RenderLayers() {
         moveLayerDown(el.id);
       });
 
-      delete_btn.addEventListener("click",function(e){
+      delete_btn.addEventListener("click", function (e) {
         e.stopPropagation();
-       deleteElement(el.id);
-      })
-
-      
+        deleteElement(el.id);
+      });
 
       // ---------- append ----------
       Layer.appendChild(headline);
@@ -571,15 +540,14 @@ function RenderLayers() {
     });
 }
 
-RenderLayers()
+RenderLayers();
 
 function deleteElement(id) {
-   
-   Deleted_element = id;
-   console.log(Deleted_element);
-   
+  Deleted_element = id;
+  console.log(Deleted_element);
+
   // 1. remove from state
-  state.elements = state.elements.filter(el => el.id !== id);
+  state.elements = state.elements.filter((el) => el.id !== id);
 
   // 2. remove from canvas DOM
   const domEl = document.querySelector(`[data-id="${id}"]`);
@@ -601,7 +569,7 @@ function deleteElement(id) {
 
 function moveLayerUp(id) {
   const sorted = [...state.elements].sort((a, b) => a.zIndex - b.zIndex);
-  const index = sorted.findIndex(el => el.id === id);
+  const index = sorted.findIndex((el) => el.id === id);
 
   if (index === sorted.length - 1) return;
 
@@ -615,7 +583,7 @@ function moveLayerUp(id) {
 
 function moveLayerDown(id) {
   const sorted = [...state.elements].sort((a, b) => a.zIndex - b.zIndex);
-  const index = sorted.findIndex(el => el.id === id);
+  const index = sorted.findIndex((el) => el.id === id);
 
   if (index === 0) return;
 
@@ -628,7 +596,7 @@ function moveLayerDown(id) {
 }
 
 function applyZIndex() {
-  state.elements.forEach(el => {
+  state.elements.forEach((el) => {
     const domEl = document.querySelector(`[data-id="${el.id}"]`);
     if (domEl) domEl.style.zIndex = el.zIndex;
   });
@@ -639,43 +607,41 @@ function applyZIndex() {
 
 // -------------------- Keyboard Events --------------------
 
-document.addEventListener("keydown",(e)=>{
-    if(!state.selectedElement) return;
+document.addEventListener("keydown", (e) => {
+  if (!state.selectedElement) return;
 
-  if(e.key === "Delete"){
-      deleteElement(state.selectedElement);
+  if (e.key === "Delete") {
+    deleteElement(state.selectedElement);
   }
-  if(e.key === "ArrowUp"){
-      e.preventDefault();
-      const el = document.querySelector(`[data-id="${state.selectedElement}"]`);
-      el.style.top = (el.offsetTop - 10) + "px";
-      updateElementPosition(state.selectedElement, el.offsetLeft, el.offsetTop);
-      SaveState();
+  if (e.key === "ArrowUp") {
+    e.preventDefault();
+    const el = document.querySelector(`[data-id="${state.selectedElement}"]`);
+    el.style.top = el.offsetTop - 10 + "px";
+    updateElementPosition(state.selectedElement, el.offsetLeft, el.offsetTop);
+    SaveState();
   }
-    if(e.key === "ArrowDown"){
-      e.preventDefault();
-      const el = document.querySelector(`[data-id="${state.selectedElement}"]`);
-      el.style.top = (el.offsetTop + 10) + "px";
-      updateElementPosition(state.selectedElement, el.offsetLeft, el.offsetTop);
-      SaveState();
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    const el = document.querySelector(`[data-id="${state.selectedElement}"]`);
+    el.style.top = el.offsetTop + 10 + "px";
+    updateElementPosition(state.selectedElement, el.offsetLeft, el.offsetTop);
+    SaveState();
   }
-    if(e.key === "ArrowLeft"){
-      e.preventDefault();
-      const el = document.querySelector(`[data-id="${state.selectedElement}"]`);
-      el.style.left = (el.offsetLeft - 10) + "px";
-      updateElementPosition(state.selectedElement, el.offsetLeft, el.offsetTop);
-      SaveState();
-  } 
-    if(e.key === "ArrowRight"){
-      e.preventDefault();
-      const el = document.querySelector(`[data-id="${state.selectedElement}"]`);
-      el.style.left = (el.offsetLeft + 10) + "px";
-      updateElementPosition(state.selectedElement, el.offsetLeft, el.offsetTop);
-      SaveState();
+  if (e.key === "ArrowLeft") {
+    e.preventDefault();
+    const el = document.querySelector(`[data-id="${state.selectedElement}"]`);
+    el.style.left = el.offsetLeft - 10 + "px";
+    updateElementPosition(state.selectedElement, el.offsetLeft, el.offsetTop);
+    SaveState();
   }
-
-})  
-
+  if (e.key === "ArrowRight") {
+    e.preventDefault();
+    const el = document.querySelector(`[data-id="${state.selectedElement}"]`);
+    el.style.left = el.offsetLeft + 10 + "px";
+    updateElementPosition(state.selectedElement, el.offsetLeft, el.offsetTop);
+    SaveState();
+  }
+});
 
 // -------------------- Local Storage --------------------
 function SaveState() {
@@ -688,7 +654,6 @@ function LoadState() {
 
   state.elements = JSON.parse(saved);
 
- 
   canvas.innerHTML = "";
 
   state.elements.forEach(RenderElement);
@@ -696,12 +661,12 @@ function LoadState() {
 
 // --------------------- Export functions --------------------------
 
-Export_json_btn.addEventListener("click",exportToJSON);
-Export_html_btn.addEventListener("click",exportToHTML)
+Export_json_btn.addEventListener("click", exportToJSON);
+Export_html_btn.addEventListener("click", exportToHTML);
 
 function exportToJSON() {
   const data = {
-    elements: state.elements
+    elements: state.elements,
   };
 
   const json = JSON.stringify(data, null, 2);
@@ -720,7 +685,7 @@ function exportToJSON() {
 function generateHTML() {
   const elementsHTML = state.elements
     .sort((a, b) => a.zIndex - b.zIndex)
-    .map(el => {
+    .map((el) => {
       const commonStyles = `
         position:absolute;
         left:${el.x}px;
