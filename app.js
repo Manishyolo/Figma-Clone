@@ -29,6 +29,7 @@ let elementCenterY = 0;
 const state = {
   elements: [],
   selectedElement: null,
+   canvasBackground: "#1e1e1e",
 };
 
 // containers
@@ -172,6 +173,7 @@ function Element_properties_panel(id) {
   text_input.value = Element.textContent || "";
   console.log(Element);
 }
+
 // --------------------- input event --------------------------
 
 position_x_input.addEventListener("input", () => {
@@ -408,6 +410,17 @@ canvas.addEventListener("mousemove", (e) => {
     position_y_input.value = parseInt(elem.style.top);
   }
 });
+// ----------------- canvas color change --------------------
+canvas_color_input.addEventListener("input", () => {
+  const color = canvas_color_input.value;
+
+  canvas.style.backgroundColor = color;
+  state.canvasBackground = color;
+
+  canvas_color_code.innerText = color;
+  SaveState();
+});
+
 
 // -------------------- Mouse Up --------------------
 canvas.addEventListener("mouseup", () => {
@@ -645,18 +658,29 @@ document.addEventListener("keydown", (e) => {
 
 // -------------------- Local Storage --------------------
 function SaveState() {
-  localStorage.setItem("FigmaElements", JSON.stringify(state.elements));
+   localStorage.setItem(
+    "FigmaElements",
+    JSON.stringify({
+      elements: state.elements,
+      canvasBackground: state.canvasBackground,
+    })
+  );
 }
 
 function LoadState() {
   const saved = localStorage.getItem("FigmaElements");
   if (!saved) return;
+   
+  const data = JSON.parse(saved);
 
-  state.elements = JSON.parse(saved);
+  state.elements = data.elements || [];
+  state.canvasBackground = data.canvasBackground || "#1e1e1e";
+
+  canvas.style.backgroundColor = state.canvasBackground;
 
   canvas.innerHTML = "";
-
   state.elements.forEach(RenderElement);
+  
 }
 
 // --------------------- Export functions --------------------------
@@ -731,7 +755,7 @@ function generateHTML() {
     position:relative;
     width:${canvas.clientWidth}px;
     height:${canvas.clientHeight}px;
-    background:#f5f5f5;
+    background:${state.canvasBackground};
     overflow:hidden;
   ">
     ${elementsHTML}
