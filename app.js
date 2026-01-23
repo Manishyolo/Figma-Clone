@@ -670,13 +670,18 @@ function SaveState() {
 function LoadState() {
   const saved = localStorage.getItem("FigmaElements");
   if (!saved) return;
-   
+
   const data = JSON.parse(saved);
 
   state.elements = data.elements || [];
   state.canvasBackground = data.canvasBackground || "#1e1e1e";
 
+ 
   canvas.style.backgroundColor = state.canvasBackground;
+
+ 
+  canvas_color_input.value = state.canvasBackground;
+  canvas_color_code.innerText = state.canvasBackground;
 
   canvas.innerHTML = "";
   state.elements.forEach(RenderElement);
