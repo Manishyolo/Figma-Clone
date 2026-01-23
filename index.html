@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Figma</title>
+    <link rel="icon" href="/figma-line (2).svg" type="image/svg+xml">
+
     <link
       href="https://cdn.jsdelivr.net/npm/remixicon@4.8.0/fonts/remixicon.css"
       rel="stylesheet"
@@ -20,6 +22,15 @@
           <h2>Layers</h2>
 
           <div class="layers-container"></div>
+
+        </div>
+        <div class="Export-box">
+          <h2>FileExport</h2>
+          <div class="export-btn-container">
+             <button class="json-export-btn">JSON</button>
+           <button class="html-export-btn">HTML</button>
+          </div>
+         
         </div>
       </div>
       <div class="canvas"></div>
@@ -34,28 +45,47 @@
             <i class="ri-t-box-line"></i> Text box
           </button>
         </div>
+       
 
-        <div class="layout-box">
+        <div class="hide-properties-panel properties-panel">
           <h1>Element Layout</h1>
+          <div class="position-box">
+            <h2>Position :-</h2>
+            <div class="position-wrapper">
+              <div class="position-x-box">
+                <h3>X :</h3>
+                <input class="position-x-input" type="text" />
+              </div>
+              <div class="position-y-box">
+                <h3>Y :</h3>
+                <input class="position-y-input" type="text" />
+              </div>
+            </div>
+          </div>
           <div class="dimension-box">
             <h2>Dimensions :-</h2>
             <div class="dimension-wrapper">
               <div class="width-box">
                 <h3>W :</h3>
-                <input type="text" />
+                <input class="width-input" type="text" />
               </div>
               <div class="height-box">
                 <h3>H :</h3>
-                <input type="text" />
+                <input class="height-input" type="text" />
               </div>
             </div>
           </div>
           <div class="backgroundColor-box">
             <h2>Background Color :-</h2>
             <div class="color-palate">
-                <input type="color">
-                <h3>#034010</h3>
+                <input class="color-input" type="color">
+                <h3 class="color-code"></h3>
             </div>
+          </div>
+          <div class="text-input-box">
+          <h2>Text :-</h2>
+
+          <input class="text-input" type="text" placeholder="Type your text here">
           </div>
 
         </div>
