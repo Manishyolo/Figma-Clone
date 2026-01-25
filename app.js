@@ -29,7 +29,7 @@ let elementCenterY = 0;
 const state = {
   elements: [],
   selectedElement: null,
-   canvasBackground: "#1e1e1e",
+  canvasBackground: "#1e1e1e",
 };
 
 // containers
@@ -110,6 +110,17 @@ function RenderElement({
   zIndex,
 }) {
   const elem = document.createElement("div");
+  const elementDimensions_box = document.createElement("div");
+  elementDimensions_box.classList.add("element-dimensions-box");
+  const elementDimensions_box_width = document.createElement("h2");
+  const elementDimensions_box_height = document.createElement("h2");
+  const elementDimensions_box_separator = document.createElement("h2");
+  elementDimensions_box_separator.innerText = "×";
+  elementDimensions_box_width.innerText = width + "px";
+  elementDimensions_box_height.innerText = height + "px";
+  elementDimensions_box.appendChild(elementDimensions_box_width);
+  elementDimensions_box.appendChild(elementDimensions_box_separator);
+  elementDimensions_box.appendChild(elementDimensions_box_height);
 
   elem.dataset.id = id;
   elem.classList.add(type);
@@ -126,6 +137,8 @@ function RenderElement({
     elem.innerText = stateEl.textContent || "Text";
   }
 
+  elem.appendChild(elementDimensions_box);
+  elementDimensions_box.style.display = "none";
   canvas.appendChild(elem);
 
   RenderLayers();
@@ -198,12 +211,18 @@ position_y_input.addEventListener("input", () => {
 width_input.addEventListener("input", () => {
   if (!state.selectedElement) return;
 
+  const elementDimensions_box = document.querySelector(
+    `[data-id="${state.selectedElement}"] .element-dimensions-box`,
+  );
+  const box_width = elementDimensions_box.children[0];
+
   const el = state.elements.find((e) => e.id === state.selectedElement);
   const domEl = document.querySelector(`[data-id="${state.selectedElement}"]`);
 
   const value = Math.max(50, parseInt(width_input.value) || 0);
 
   el.width = value;
+  box_width.innerText = value;
   domEl.style.width = value + "px";
 
   SaveState();
@@ -211,6 +230,10 @@ width_input.addEventListener("input", () => {
 
 height_input.addEventListener("input", () => {
   if (!state.selectedElement) return;
+  const elementDimensions_box = document.querySelector(
+    `[data-id="${state.selectedElement}"] .element-dimensions-box`,
+  );
+  const box_height = elementDimensions_box.children[2];
 
   const el = state.elements.find((e) => e.id === state.selectedElement);
   const domEl = document.querySelector(`[data-id="${state.selectedElement}"]`);
@@ -218,7 +241,8 @@ height_input.addEventListener("input", () => {
   const value = Math.max(50, parseInt(height_input.value) || 0);
 
   el.height = value;
-  domEl.style.height = value + "px";
+  box_height.innerText = value;
+  domEl.style.height = value;
 
   SaveState();
 });
@@ -408,6 +432,11 @@ canvas.addEventListener("mousemove", (e) => {
     height_input.value = parseInt(elem.style.height);
     position_x_input.value = parseInt(elem.style.left);
     position_y_input.value = parseInt(elem.style.top);
+    const box = elem.querySelector(".element-dimensions-box");
+    if (box) {
+      box.children[0].innerText = parseInt(elem.style.width);
+      box.children[2].innerText = parseInt(elem.style.height);
+    }
   }
 });
 // ----------------- canvas color change --------------------
@@ -420,7 +449,6 @@ canvas_color_input.addEventListener("input", () => {
   canvas_color_code.innerText = color;
   SaveState();
 });
-
 
 // -------------------- Mouse Up --------------------
 canvas.addEventListener("mouseup", () => {
@@ -450,20 +478,34 @@ function updateElementPosition(id, x, y) {
 
 // -------------------- Select --------------------
 function selectElement(id) {
+  if (state.selectedElement === id) return;
+
   document
     .querySelectorAll(".selected")
     .forEach((e) => e.classList.remove("selected"));
   document.querySelectorAll(".handler").forEach((h) => h.remove());
   document.querySelectorAll(".rotation-handler").forEach((r) => r.remove());
+  document
+    .querySelectorAll(".element-dimensions-box")
+    .forEach((b) => (b.style.display = "none"));
 
   state.selectedElement = id;
   document.querySelector(`[data-id="${id}"]`).classList.add("selected");
+  const box = document.querySelector(
+    `[data-id="${id}"] .element-dimensions-box`,
+  );
+  if (box) {
+    box.style.display = "flex";
+  }
 }
 
 // -------------------- Canvas Deselect --------------------
 canvas.addEventListener("click", () => {
   state.selectedElement = null;
   Properties_panel.style.display = "none";
+  const box = document.querySelectorAll(`.element-dimensions-box`);
+  box.forEach((b) => (b.style.display = "none"));
+
   document
     .querySelectorAll(".selected")
     .forEach((e) => e.classList.remove("selected"));
@@ -658,12 +700,12 @@ document.addEventListener("keydown", (e) => {
 
 // -------------------- Local Storage --------------------
 function SaveState() {
-   localStorage.setItem(
+  localStorage.setItem(
     "FigmaElements",
     JSON.stringify({
       elements: state.elements,
       canvasBackground: state.canvasBackground,
-    })
+    }),
   );
 }
 
@@ -676,16 +718,13 @@ function LoadState() {
   state.elements = data.elements || [];
   state.canvasBackground = data.canvasBackground || "#1e1e1e";
 
- 
   canvas.style.backgroundColor = state.canvasBackground;
 
- 
   canvas_color_input.value = state.canvasBackground;
   canvas_color_code.innerText = state.canvasBackground;
 
   canvas.innerHTML = "";
   state.elements.forEach(RenderElement);
-  
 }
 
 // --------------------- Export functions --------------------------

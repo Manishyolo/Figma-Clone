@@ -13,7 +13,7 @@ body {
 }
 
 .selected {
-  outline: 2px solid #4f46e5;
+  outline: 2px solid #0c8ce9;
   outline-offset: 2px;
 }
 
@@ -22,7 +22,7 @@ body {
   height: 2rem;
   padding-inline: 1rem;
   padding-block: 1rem;
-  background-color: #4f46e5;
+  background-color: #0c8ce9;
   position: absolute;
   top: 50%;
   left: 50%;
@@ -51,7 +51,7 @@ body {
   right: -8.5px;
   top: 50%;
   transform: translateY(-50%);
-  background-color: #4f46e5;
+  background-color: #0c8ce9;
 }
 
 .left-handler {
@@ -62,7 +62,7 @@ body {
   left: -7px;
   top: 50%;
   transform: translateY(-50%);
-  background-color: #4f46e5;
+  background-color: #0c8ce9;
 }
 
 .top-handler {
@@ -73,7 +73,7 @@ body {
   left: 50%;
   top: -9px;
   transform: translateX(-50%);
-  background-color: #4f46e5;
+  background-color: #0c8ce9;
 }
 
 .bottom-handler {
@@ -84,7 +84,7 @@ body {
   left: 50%;
   bottom: -9px;
   transform: translateX(-50%);
-  background-color: #4f46e5;
+  background-color: #0c8ce9;
 }
 
 .rectangle {
@@ -93,6 +93,30 @@ body {
   top: 40px;
   left: 40px;
   transform-origin: center center;
+}
+
+.element-dimensions-box {
+  width: -moz-fit-content;
+  width: fit-content;
+  border-radius: 0.2rem;
+  height: -moz-fit-content;
+  height: fit-content;
+  padding-inline: 0.3rem;
+  padding-block: 0.2rem;
+  position: absolute;
+  top: -29px;
+  left: 0;
+  background-color: #0c8ce9;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+}
+.element-dimensions-box h2 {
+  font-size: 0.7rem;
+  text-align: center;
+  line-height: 15px;
 }
 
 .text-box {
